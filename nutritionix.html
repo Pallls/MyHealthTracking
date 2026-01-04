@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Info - MyHealthTracker</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .nutrition-container {
+            margin-top: 50px;
+            max-width: 700px;
+        }
+        .nutrition-item {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        /* Custom Yellow Button with Absolute Positioning */
+        .btn-yellow {
+            background-color: #f1c232; /* Yellow background */
+            color: #000; /* Black text */
+            border: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        .btn-yellow:hover {
+            background-color: #d4a917; /* Darker yellow */
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Yellow Back to Dashboard Button (Absolute Position) -->
+    <a href="dashboard.php" class="btn btn-yellow">Back to Dashboard</a>
+
+    <div class="container">
+        <div class="nutrition-container mx-auto">
+            <h1 class="text-center mb-4">Nutrition Info</h1>
+            <form id="nutritionixForm" class="mb-4">
+                <div class="form-group">
+                    <label for="foodInput">Enter Food (e.g., 1 apple):</label>
+                    <input type="text" id="foodInput" name="food" class="form-control" placeholder="e.g., 1 apple" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Search</button>
+            </form>
+
+            <h2>Results:</h2>
+            <div id="nutritionResults">
+                <p>No results yet. Please search for something above.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery and Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script>
+         document.getElementById("nutritionixForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const foodInput = document.getElementById("foodInput").value;
+
+        if (!foodInput.trim()) {
+            Swal.fire({
+                icon: "error",
+                title: "Input Required",
+                text: "Please enter a food item to search for nutrition information."
+            });
+            return;
+        }
+
+        // Send the food query to nutritionix.php
+        $.post("nutritionix.php", { food: foodInput })
+            .done(function (response) {
+                const resultsDiv = document.getElementById("nutritionResults");
+                resultsDiv.innerHTML = ""; // Clear previous results
+
+                const data = JSON.parse(response);
+                if (data.foods && data.foods.length > 0) {
+                    data.foods.forEach((food, index) => {
+                        resultsDiv.innerHTML += `
+                            <div class="nutrition-item">
+                                <h3>${food.food_name}</h3>
+                                <p><strong>Serving Size:</strong> ${food.serving_size} ${food.serving_unit}</p>
+                                <p><strong>Calories:</strong> ${Math.round(food.calories)} kcal</p>
+                                <p><strong>Protein:</strong> ${food.protein.toFixed(2)} g</p>
+                                <p><strong>Carbohydrates:</strong> ${food.carbs.toFixed(2)} g</p>
+                                <p><strong>Fat:</strong> ${food.fat.toFixed(2)} g</p>
+                                <button class="btn btn-success btn-sm mt-2 add-food-btn" 
+                                    data-food-name="${food.food_name}"
+                                    data-calories="${Math.round(food.calories)}"
+                                    data-protein="${food.protein.toFixed(2)}"
+                                    data-carbs="${food.carbs.toFixed(2)}"
+                                    data-fat="${food.fat.toFixed(2)}">
+                                    Add to Database
+                                </button>
+                            </div>
+                        `;
+                    });
+                    console.log(data);
+                } else {
+                    resultsDiv.innerHTML = `<p>No results found for "${foodInput}". Please try again.</p>`;
+                }
+            })
+            .fail(function () {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "An error occurred while fetching nutrition data. Please try again later."
+                });
+            });
+    });
+
+    // Add event delegation for dynamic "Add to Database" buttons
+    document.getElementById("nutritionResults").addEventListener("click", function(e) {
+        if (e.target && e.target.classList.contains("add-food-btn")) {
+            const button = e.target;
+            const foodData = {
+                food_name: button.dataset.foodName,
+                calories: button.dataset.calories,
+                protein: button.dataset.protein,
+                carbs: button.dataset.carbs,
+                fat: button.dataset.fat,
+                image_url: ''
+            };
+
+            // Disable button to prevent double-clicks
+            button.disabled = true;
+            button.textContent = "Adding...";
+
+            // Send data to save.php
+            $.post("save.php", foodData)
+                .done(function (response) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Saved!",
+                        text: "The nutrition data has been saved successfully."
+                    });
+                    button.textContent = "Added ✓";
+                    button.classList.remove("btn-success");
+                    button.classList.add("btn-secondary");
+                })
+                .fail(function () {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: "Failed to save the data. Please try again."
+                    });
+                    button.disabled = false;
+                    button.textContent = "Add to Database";
+                });
+        }
+    });
+    </script>
+</body>
+</html>
