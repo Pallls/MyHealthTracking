@@ -29,37 +29,38 @@ if (!isset($_SESSION['user_id'])) {
         
         <!-- Cards Section -->
         <div class="row justify-content-center">
-            <!-- Check Nutrition -->
+            <!-- CRUD Management Component -->
             <div class="col-md-12 mb-4">
-                <a href="nutritionix.html" class="card dashboard-card blue-card">
-                    <img src="assets/3.png" alt="Check Nutrition" class="card-image">
-                    <h5 class="card-title">Check Nutrition</h5>
+                <a href="food_intake_crud.php" class="card dashboard-card blue-card">
+                    <img src="assets/3.png" alt="Food Intake CRUD" class="card-image">
+                    <h5 class="card-title">🍽️ Food Intake Management</h5>
                 </a>
             </div>
 
-            <!-- Activity Tracker (Combined Add & View) -->
-            <div class="col-md-12 mb-4">
+            <!-- Service/API Integration Component -->
+            <div class="col-md-6 mb-4">
+                <a href="nutritionix.html" class="card dashboard-card yellow-card">
+                    <img src="assets/3.png" alt="API Integration" class="card-image">
+                    <h5 class="card-title">📡 Nutrition API Service</h5>
+                </a>
+            </div>
+
+            <!-- Activity Tracker -->
+            <div class="col-md-6 mb-4">
                 <a href="activity_tracker.php" class="card dashboard-card yellow-card">
                     <img src="assets/4.png" alt="Activity Tracker" class="card-image">
                     <h5 class="card-title">Activity Tracker</h5>
                 </a>
             </div>
 
-            <!-- GPS Section -->
-            <div class="col-md-6 mb-4">
-                <a href="gps.html" class="card dashboard-card yellow-card">
-                    <img src="assets/gps.png" alt="GPS Location" class="card-image">
-                    <h5 class="card-title">View GPS Location</h5>
+            <!-- Health Analytics & Recommendations (Proposed Component) -->
+            <div class="col-md-12 mb-4">
+                <a href="health_analytics.php" class="card dashboard-card blue-card">
+                    <img src="assets/analytics.png" alt="Health Analytics" class="card-image">
+                    <h5 class="card-title">🏥 Health Analytics & Recommendations</h5>
                 </a>
             </div>
 
-            <!-- View Calories Daily -->
-            <div class="col-md-6 mb-4">
-                <a href="view_calories.php" class="card dashboard-card blue-card">
-                    <img src="assets/calories.png" alt="View Calories Daily" class="card-image">
-                    <h5 class="card-title">View Calories Daily</h5>
-                </a>
-            </div>
         </div>
     </div>
 
